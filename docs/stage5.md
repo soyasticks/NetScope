@@ -1,0 +1,2 @@
+# Dashboard
+Run `cd frontend && npm install && npm run dev` with the Stage 4 backend running on port 8000. Open http://localhost:5173. Vite proxies REST and WebSocket traffic. The dashboard retains the latest 1000 records in memory, reconnects and reloads history, and labels stale measurements. Simulation commands are manual; flows are directional capture-window observations, not established sessions. No fabricated data. Production hosting and end-to-end verification remain Stage 6 tasks.

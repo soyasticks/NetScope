@@ -1,27 +1,21 @@
-# NetScope — Stage 1
-A Linux network observability project. This release is the active-probe foundation, not the complete dashboard.
+# NetScope
+Linux network observability lab using C++20 POSIX sockets, libpcap, Python, FastAPI, SQLite and React. No AI or synthetic dashboard metrics.
 
-## Build and test
-On Ubuntu or WSL2:
-```sh
-sudo apt update
-sudo apt install build-essential cmake python3
+## Setup (Ubuntu / WSL)
+Install build-essential, cmake, libpcap-dev, python3, python3-venv, curl and native Linux Node.js 22/npm. From the repository root:
+```bash
 cmake -S engine -B build
 cmake --build build -j2
-ctest --test-dir build --output-on-failure
+python3 -m venv .venv
+.venv/bin/pip install -r backend/requirements.txt httpx
+(cd frontend && npm install)
+bash scripts/test.sh
+bash scripts/start.sh
 ```
-## Manual test
-In one terminal run `python3 -m http.server 8080 --bind 127.0.0.1`.
-In another run `./build/netscope_probe tcp 127.0.0.1 8080 1000`.
-Stop the server and repeat to observe refusal. UDP requires a cooperating echo server; the integration test supplies one.
-Exit codes: 0 success, 1 failed probe, 2 invalid input or exception.
-Only probe endpoints you own or have permission to monitor.
+Open http://localhost:5173; API docs at http://localhost:8000/docs. Ctrl+C stops the stack. Capture requires sudo; other services run unprivileged. Logs are in logs/. Stop old processes before starting. Use `bash scripts/start.sh latency` or `loss`, `bandwidth`, `interruption`, `unstable`, `concurrent` for experiments.
 
-## Design
-The C++20 library uses nonblocking POSIX sockets, poll with a monotonic deadline, SO_ERROR for TCP completion, and RAII for socket cleanup. UDP sends a random token and requires an exact echo. TCP timing measures connection establishment, not HTTP response time. UDP timing measures probe round trip, including local processing. Failed probe elapsed time is not a successful latency sample.
+## Architecture
+Active TCP connect and UDP echo probes and passive libpcap capture emit newline-delimited JSON. Separate Python ingestion processes write SQLite; FastAPI serves REST and streams new records over WebSockets. React renders telemetry. The simulator provides local controlled socket workloads.
 
-## Verification
-Built with GCC 14.2 on Linux. CTest passed both unit and integration tests. Integration covers eight concurrent TCP probe processes, TCP refusal, UDP echo with an unrelated response, and UDP timeout. No leak profiler or Windows/WSL verification performed.
-
-## Next stages
-Persistent concurrent monitoring, libpcap and rule-based detection; local simulator; FastAPI and SQLite; React dashboard; end-to-end testing. No packet loss, throughput, passive capture or persistent connection metrics are claimed in this release. IPv4 numeric addresses only.
+## Limitations
+IPv4 flow decoding, loopback default, observed directional flows rather than established TCP sessions, application-level delay/loss/pacing rather than physical link impairment. No authentication or automatic database retention. Simulation controls are command-based. Local development only. See docs/ for stage details and verification checklist.

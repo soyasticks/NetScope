@@ -1,4 +1,21 @@
 build/
+.venv/
+node_modules/
+dist/
 __pycache__/
 *.pyc
+*.sqlite3
+*.sqlite3-*
+logs/
 .env
+
+# Local and sensitive files
+.env
+.env.*
+*.db
+*.db-*
+*.pcap
+*.pcapng
+*.zip
+*.pem
+*.key
